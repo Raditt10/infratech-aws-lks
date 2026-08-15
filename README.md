@@ -37,7 +37,7 @@ infralks26/
 │   └── modules/           Nine modules — one per resource group
 └── .github/workflows/     lks-cicd.yml — 4-job CI/CD pipeline
 ```
-
+    
 ### Key Inter-Region Peering Facts
 
 | | Same-Region | Inter-Region (this project) |

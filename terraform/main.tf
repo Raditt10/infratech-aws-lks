@@ -20,6 +20,19 @@ provider "aws" {
   }
 }
 
+provider "aws" {
+  alias  = "oregon"
+  region = "us-west-2"
+
+  default_tags {
+    tags = {
+      Project     = "lks2026"
+      Environment = "production"
+      ManagedBy   = "Terraform"
+    }
+  }
+}
+
 # ── 1. Application VPC — us-east-1 ───────────────────────
 module "vpc" {
   source = "./modules/vpc"
@@ -75,4 +88,33 @@ module "s3" {
 
   tfstate_bucket_name = "lks-tfstate-${var.student_name}-${substr(var.aws_account_id, -8, -1)}"
   assets_bucket_name  = "lks-app-assets-${var.student_name}-2026"
+}
+
+# ── 6. Monitoring VPC — us-west-2 ────────────────────────
+module "monitoring_vpc" {
+  source = "./modules/monitoring_vpc"
+
+  providers = {
+    aws = aws.oregon
+  }
+  
+  vpc_cidr = var.monitoring_vpc_cidr
+}
+
+# ── 7. VPC Peering — us-east-1 <-> us-west-2 ─────────────
+module "vpc_peering" {
+  source = "./modules/vpc_peering"
+
+  providers = {
+    aws        = aws
+    aws.oregon = aws.oregon
+  }
+
+  requester_vpc_id         = module.vpc.vpc_id
+  accepter_vpc_id          = module.monitoring_vpc.vpc_id
+  requester_route_table_id = module.vpc.private_route_table_id
+  accepter_route_table_id  = module.monitoring_vpc.private_route_table_id
+  
+  requester_cidr = var.vpc_cidr
+  accepter_cidr  = var.monitoring_vpc_cidr
 }

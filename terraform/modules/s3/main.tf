@@ -31,6 +31,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
   rule {
     id     = "expire-old-deployments"
     status = "Enabled"
+    filter {}
 
     transition {
       days          = 30
@@ -69,6 +70,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "assets" {
   rule {
     id     = "expire-old-assets"
     status = "Enabled"
+    filter {}
 
     transition {
       days          = 30

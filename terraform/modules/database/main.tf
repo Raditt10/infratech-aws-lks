@@ -30,7 +30,7 @@ resource "aws_db_parameter_group" "this" {
 
 resource "aws_db_subnet_group" "this" {
   name       = "lks-db-subnet-group"
-  subnet_ids = var.private_subnet_ids
+  subnet_ids = var.isolated_subnet_ids
   tags       = { Name = "lks-db-subnet-group" }
 
   lifecycle {
@@ -153,7 +153,7 @@ resource "aws_sns_topic" "this" {
 resource "aws_sns_topic_subscription" "this" {
   topic_arn = aws_sns_topic.this.arn
   protocol  = "email"
-  endpoint = "hansjabriel@gmail.com"
+  endpoint = "iniakuraditt@gmail.com"
 }
 
 resource "aws_cloudwatch_log_group" "ecs-fe" {
